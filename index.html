@@ -47,11 +47,10 @@
     transform: rotate(var(--rotate, 0deg)) scale(1.08);
   }
 
-  /* Redan löst */
+  /* Redan löst (fortfarande klickbar för att kunna spelas om, men ger inget mer rykte) */
   .door.opened{
     background:linear-gradient(180deg,#43a047,#2e7d32);
     opacity:0.45;
-    pointer-events:none;
     box-shadow:0 4px 10px rgba(0,0,0,.2);
   }
   .door .done-badge{
@@ -93,7 +92,7 @@
   #facitPopup .popup-content{text-align:center}
   #facitPopup img{width:160px;height:auto;margin-bottom:10px}
 
-  /* Kontrollpanel: datum och egna poäng (lokalt per enhet) */
+  /* Kontrollpanel: datum och eget rykte (lokalt per enhet) */
   #controlPanel{
     position:fixed;top:70px;right:18px;width:230px;
     background:rgba(0,0,0,0.55);color:#fff;padding:12px 14px;border-radius:10px;
@@ -116,13 +115,16 @@
   .result-message.info{background:#e3f2fd;color:#0d47a1}
 
   /* Memory (berg-tema) */
-  .memory-grid{display:grid;grid-template-columns:repeat(4,64px);gap:8px;justify-content:center;margin:14px 0}
+  .memory-grid{display:grid;grid-template-columns:repeat(4,60px);gap:6px;justify-content:center;margin:14px 0}
   .memory-card{
-    width:64px;height:64px;background:#616161;color:#fff;border-radius:8px;
-    display:flex;align-items:center;justify-content:center;font-weight:700;font-size:11px;
-    cursor:pointer;user-select:none;text-align:center;padding:4px;
+    width:60px;height:76px;background:#616161;color:#fff;border-radius:8px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    cursor:pointer;user-select:none;text-align:center;padding:4px;box-sizing:border-box;
   }
-  .memory-card.flipped{background:#4caf50}
+  .memory-card.flipped{background:#fff;box-shadow:inset 0 0 0 2px #4caf50}
+  .memory-card-back{font-size:28px;font-weight:700}
+  .memory-card svg{width:40px;height:40px;display:block}
+  .memory-card-label{font-size:9px;font-weight:700;color:#333;text-transform:capitalize}
 
   /* Hänga Gubbe (jultomte) */
   .hm-part{opacity:0;transition:opacity .3s ease}
@@ -146,12 +148,12 @@
 </style>
 </head>
 <body>
-  <div id="title">🏔️ Julkalender 2026</div>
+  <div id="title">Julkalender 2026</div>
   <div class="calendar" id="calendar"></div>
   <button id="facitBtn" onclick="showFacit()">Facit</button>
   <button id="resetBtn" onclick="resetApp()" style="position:fixed;bottom:18px;right:18px;padding:10px 14px;border-radius:10px;background:#f44336;color:#fff;border:0;box-shadow:0 6px 14px rgba(0,0,0,.25);cursor:pointer;z-index:1500;">Återställ</button>
 
-  <!-- Kontrollpanel: datum och egna poäng (lokalt på denna enhet) -->
+  <!-- Kontrollpanel: datum och eget rykte (lokalt på denna enhet) -->
   <div id="controlPanel">
     <div id="dateInfo"></div>
     <div id="pointsDisplay"></div>
@@ -171,6 +173,7 @@
       <img src="data:image/png;base64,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"
       alt="Grinchen" />
       <p>Ooops, nu hamnade du på tomtens stygg-lista!</p>
+      <p id="facitPenaltyText" style="font-weight:700;color:#b71c1c"></p>
       <div style="text-align:center;margin-top:8px"><button id="closeFacit" onclick="document.getElementById('facitPopup').classList.remove('active')">Stäng</button></div>
     </div>
   </div>
@@ -178,6 +181,8 @@
 <script>
 // ========== GLOBAL STATE ==========
 let gameStates = JSON.parse(localStorage.getItem('gameStates')) || {};
+// Separat bestraffning för Facit-fusk, läggs till ryktet (alltid negativ eller noll)
+let facitPenalty = parseInt(localStorage.getItem('facitPenalty') || '0', 10);
 
 // Vilket år kalendern körs som. Ändra denna rad för att styra beteendet:
 //   2025 = testläge, alla 24 luckor är alltid öppna
@@ -186,50 +191,68 @@ const YEAR = 2025;
 
 const GAME_DATA = {
     1: { type: 'wordle', word: 'GNEJS', name: 'Wordle' },
-    2: { type: 'wordle', word: 'GRUVA', name: 'Wordle' },
-    3: { type: 'wordle', word: 'BRANT', name: 'Wordle' },
-    4: { type: 'wordle', word: 'FJÄLL', name: 'Wordle' },
-    5: { type: 'wordle', word: 'SKIKT', name: 'Wordle' },
-    6: { type: 'memory', theme: 'berg', name: '🏔️ Berg-Memory' },
-    7: { type: 'wordle', word: 'SKRED', name: 'Wordle' },
-    8: { type: 'wordle', word: 'MAGMA', name: 'Wordle' },
-    9: { type: 'wordle', word: 'KROSS', name: 'Wordle' },
-    10: { type: 'wordle', word: 'BORRA', name: 'Wordle' },
-    11: { type: 'hangman', word: 'BERGKRISTALL', name: '🪨 Hänga Gubbe' },
-    12: { type: 'wordle', word: 'TRYCK', name: 'Wordle' },
+    2: { type: 'wordle', word: 'SKRED', name: 'Wordle' },
+    3: { type: 'wordle', word: 'SLÄNT', name: 'Wordle' },
+    4: { type: 'pattern', name: '🧠 Mönster Minne' },
+    5: { type: 'wordle', word: 'KROSS', name: 'Wordle' },
+    6: { type: 'wordle', word: 'TRYCK', name: 'Wordle' },
+    7: { type: 'wordle', word: 'MAGMA', name: 'Wordle' },
+    8: { type: 'memory', theme: 'berg', name: '💎 Berg-Memory' },
+    9: { type: 'wordle', word: 'BULTA', name: 'Wordle' },
+    10: { type: 'wordle', word: 'BLOCK', name: 'Wordle' },
+    11: { type: 'hangman', word: 'BLOCKANALYS', name: '🪨 Hänga Gubbe' },
+    12: { type: 'wordle', word: 'KÄRNA', name: 'Wordle' },
     13: { type: 'wordle', word: 'DRIFT', name: 'Wordle' },
     14: { type: 'reaction', name: '⚡ Reaktionstid' },
     15: { type: 'wordle', word: 'HJÄLM', name: 'Wordle' },
     16: { type: 'pattern', name: '🧠 Mönster Minne' },
     17: { type: 'wordle', word: 'SPETS', name: 'Wordle' },
-    18: { type: 'wordle', word: 'GLIMT', name: 'Wordle' },
+    18: { type: 'wordle', word: 'KILAR', name: 'Wordle' },
     19: { type: 'trivia', name: '❓ År 2026 Trivia' },
     20: { type: 'wordle', word: 'GRUND', name: 'Wordle' },
-    21: { type: 'wordle', word: 'BLOCK', name: 'Wordle' },
-    22: { type: 'wordle', word: 'STARK', name: 'Wordle' },
-    23: { type: 'wordle', word: 'RAVIN', name: 'Wordle' },
+    21: { type: 'wordle', word: 'FJÄLL', name: 'Wordle' },
+    22: { type: 'wordle', word: 'SLÄDE', name: 'Wordle' },
+    23: { type: 'wordle', word: 'TOMTE', name: 'Wordle' },
     24: { type: 'wordle', word: 'JULEN', name: 'Wordle' }
 };
 
 const TRIVIA_QUESTIONS = [
     {
         q: "Vilken kaffeburk skapade kaos under 2026?",
-        options: ["Zoega Västkust", "Löfbergs Lila", "Arvid Nordquist", "Gevalia"],
+        options: ["Zoega", "Löfbergs", "Arvid Nordquist", "Gevalia"],
         correct: 0
     },
     {
-        q: "Vad kostar ett paket av Zoega Västkust i dagens ekonomi (ungefär utan rea)?",
-        options: ["59 kr", "79 kr", "99 kr", "129 kr"],
-        correct: 1
+        q: "Vad kostar ett paket av Zoega Västkust i dagens ekonomi (ungefär)?",
+        options: ["59 kr", "99 kr", "119 kr", "för mycket"],
+        correct: 3
     },
     {
         q: "Om du har en jordglob på 30cm, hur långt från jorden är den internationella rymdstationen?",
-        options: ["4mm", "1cm", "5mm", "2cm"],
-        correct: 0
+        options: ["5mm", "1cm", "2dm", "0,8m"],
+        correct: 1
     }
 ];
 
-const MOUNTAIN_TYPES = ["gnejs", "granit", "kalksten", "skiffer", "amfibolit", "porfyr"];
+const MOUNTAIN_TYPES = ["gnejs", "granit", "kalksten", "skiffer", "amfibolit", "porfyr", "kvarts", "marmor", "sandsten", "basalt"];
+
+// Enkla illustrationer av varje bergart/mineral, så Memory visar bilder istället för bokstäver
+const ROCK_ICONS = {
+    gnejs: '<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="8" fill="#9e9e9e"/><path d="M0,10 Q16,18 32,10 T64,10" stroke="#424242" stroke-width="4" fill="none"/><path d="M0,26 Q16,34 32,26 T64,26" stroke="#fff" stroke-width="4" fill="none" opacity=".8"/><path d="M0,42 Q16,50 32,42 T64,42" stroke="#424242" stroke-width="4" fill="none"/><path d="M0,56 Q16,62 32,56 T64,56" stroke="#fff" stroke-width="3" fill="none" opacity=".7"/></svg>',
+    granit: '<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="8" fill="#e8c7c2"/><circle cx="14" cy="14" r="4" fill="#5d4037"/><circle cx="30" cy="22" r="3" fill="#fff"/><circle cx="46" cy="12" r="5" fill="#757575"/><circle cx="20" cy="38" r="3" fill="#757575"/><circle cx="40" cy="36" r="4" fill="#5d4037"/><circle cx="50" cy="48" r="3" fill="#fff"/><circle cx="16" cy="52" r="4" fill="#5d4037"/><circle cx="34" cy="52" r="3" fill="#757575"/></svg>',
+    kalksten: '<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="8" fill="#e6dfc8"/><circle cx="20" cy="20" r="5" fill="#d7cba8" stroke="#bfae7d" stroke-width="1"/><circle cx="42" cy="18" r="4" fill="#d7cba8" stroke="#bfae7d" stroke-width="1"/><circle cx="30" cy="38" r="6" fill="#d7cba8" stroke="#bfae7d" stroke-width="1"/><circle cx="48" cy="44" r="4" fill="#d7cba8" stroke="#bfae7d" stroke-width="1"/><circle cx="14" cy="44" r="3" fill="#d7cba8" stroke="#bfae7d" stroke-width="1"/></svg>',
+    skiffer: '<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="8" fill="#607d8b"/><rect x="4" y="10" width="56" height="6" fill="#455a64"/><rect x="4" y="22" width="56" height="6" fill="#78909c"/><rect x="4" y="34" width="56" height="6" fill="#455a64"/><rect x="4" y="46" width="56" height="6" fill="#78909c"/></svg>',
+    amfibolit: '<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="8" fill="#1b3a2f"/><path d="M6,50 L30,14" stroke="#fff" stroke-width="3" opacity=".7"/><path d="M20,56 L50,10" stroke="#a5d6a7" stroke-width="3" opacity=".8"/><path d="M40,58 L58,24" stroke="#fff" stroke-width="2" opacity=".5"/></svg>',
+    porfyr: '<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="8" fill="#7b241c"/><circle cx="18" cy="16" r="4" fill="#f5cba7"/><circle cx="40" cy="24" r="5" fill="#f5cba7"/><circle cx="26" cy="40" r="4" fill="#f5cba7"/><circle cx="48" cy="46" r="3" fill="#f5cba7"/><circle cx="14" cy="48" r="3" fill="#f5cba7"/></svg>',
+    kvarts: '<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="8" fill="#e1f5fe"/><polygon points="32,6 48,18 48,42 32,58 16,42 16,18" fill="#b3e5fc" stroke="#81d4fa" stroke-width="2"/><line x1="32" y1="6" x2="32" y2="58" stroke="#fff" stroke-width="2" opacity=".6"/></svg>',
+    marmor: '<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="8" fill="#fafafa"/><path d="M4,20 Q24,10 34,26 T60,18" stroke="#b0bec5" stroke-width="2" fill="none"/><path d="M10,46 Q28,36 40,48 T58,42" stroke="#90a4ae" stroke-width="2" fill="none"/></svg>',
+    sandsten: '<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="8" fill="#e8d4a0"/><circle cx="12" cy="14" r="2" fill="#c9a66b"/><circle cx="24" cy="24" r="2" fill="#c9a66b"/><circle cx="38" cy="12" r="2" fill="#c9a66b"/><circle cx="48" cy="26" r="2" fill="#c9a66b"/><circle cx="18" cy="38" r="2" fill="#c9a66b"/><circle cx="32" cy="46" r="2" fill="#c9a66b"/><circle cx="46" cy="40" r="2" fill="#c9a66b"/><circle cx="54" cy="52" r="2" fill="#c9a66b"/><circle cx="10" cy="54" r="2" fill="#c9a66b"/></svg>',
+    basalt: '<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="8" fill="#263238"/><polygon points="16,10 26,16 26,28 16,34 6,28 6,16" fill="#37474f" stroke="#000" stroke-width="1"/><polygon points="36,8 46,14 46,26 36,32 26,26 26,14" fill="#455a64" stroke="#000" stroke-width="1"/><polygon points="26,34 36,40 36,52 26,58 16,52 16,40" fill="#37474f" stroke="#000" stroke-width="1"/><polygon points="46,32 56,38 56,50 46,56 36,50 36,38" fill="#455a64" stroke="#000" stroke-width="1"/></svg>'
+};
+
+// Antal par per nivå - Memory blir stegvis svårare ju fler bergarter som ska hållas isär
+const MEMORY_LEVELS = [3, 4, 5, 6];
+const MEMORY_POINTS_PER_LEVEL = 15;
 
 // ========== DATUM-LOGIK ==========
 function canPlayDay(dayNum) {
@@ -269,14 +292,15 @@ function init() {
     renderCalendar();
 }
 
-// ========== POÄNG (lokalt per enhet, ingen inloggning/namn) ==========
+// ========== RYKTE I NORDPOLEN (lokalt per enhet, ingen inloggning/namn) ==========
 function getTotalPoints() {
-    return Object.values(gameStates).reduce((sum, s) => sum + ((s && s.points) || 0), 0);
+    const gamePoints = Object.values(gameStates).reduce((sum, s) => sum + ((s && s.points) || 0), 0);
+    return gamePoints + facitPenalty;
 }
 
 function renderPoints() {
     const el = document.getElementById('pointsDisplay');
-    if (el) el.textContent = `🏆 Dina poäng: ${getTotalPoints()}`;
+    if (el) el.textContent = `🎅 Ditt rykte i Nordpolen: ${getTotalPoints()}`;
 }
 
 // Positionsspridning över sidan (samma mönster som JuldleV1)
@@ -337,20 +361,23 @@ function openGame(dayNum) {
     const game = GAME_DATA[dayNum];
     const modal = document.getElementById('gameModal');
     const content = document.getElementById('gameContent');
-    
-    if (gameStates[dayNum]) {
-        content.innerHTML = `<div class="result-message info">Du har redan spelat detta spel!</div>`;
-    } else {
-        switch(game.type) {
-            case 'wordle': loadWordle(dayNum, game.word); break;
-            case 'hangman': loadHangman(dayNum, game.word); break;
-            case 'memory': loadMemory(dayNum, game.theme); break;
-            case 'reaction': loadReaction(dayNum); break;
-            case 'pattern': loadPattern(dayNum); break;
-            case 'trivia': loadTrivia(dayNum); break;
-        }
+
+    // Luckan går alltid att spela om (även redan klarade), men ger då inget mer rykte
+    switch(game.type) {
+        case 'wordle': loadWordle(dayNum, game.word); break;
+        case 'hangman': loadHangman(dayNum, game.word); break;
+        case 'memory': loadMemory(dayNum, game.theme); break;
+        case 'reaction': loadReaction(dayNum); break;
+        case 'pattern': loadPattern(dayNum); break;
+        case 'trivia': loadTrivia(dayNum); break;
     }
     modal.classList.add('active');
+
+    // Fokusera automatiskt textfältet (om spelet har ett) så man bara kan börja skriva
+    requestAnimationFrame(() => {
+        const autoFocusEl = content.querySelector('.input-field');
+        if (autoFocusEl) autoFocusEl.focus();
+    });
 }
 
 function closeModal() {
@@ -360,16 +387,39 @@ function closeModal() {
 
 function showFacit() {
     document.getElementById('facitPopup').classList.add('active');
+    facitPenalty -= 50;
+    localStorage.setItem('facitPenalty', String(facitPenalty));
+    document.getElementById('facitPenaltyText').textContent = 'Ditt rykte i Nordpolen har minskat med -50!';
+    renderPoints();
 }
 
 function resetApp() {
     if (!confirm('Vill du verkligen återställa all speldata på den här enheten?')) return;
     localStorage.removeItem('gameStates');
+    localStorage.removeItem('facitPenalty');
     location.reload();
 }
 
 function saveState() {
     localStorage.setItem('gameStates', JSON.stringify(gameStates));
+}
+
+// Visas överst i ett spel om luckan redan klarats tidigare
+function replayBanner(dayNum) {
+    return gameStates[dayNum] !== undefined
+        ? '<div class="result-message info">🔁 Du har redan klarat denna lucka. Spela gärna igen - men ditt rykte i Nordpolen ökar inte mer.</div>'
+        : '';
+}
+
+// Sparar resultat + delar ut rykte BARA första gången en lucka klaras av.
+// Spelar man om en redan klarad lucka påverkas varken sparat rykte eller luckans status.
+function awardIfFirstTime(dayNum, resultData) {
+    const firstTime = gameStates[dayNum] === undefined;
+    if (firstTime) {
+        gameStates[dayNum] = resultData;
+        addPointsToPlayer(resultData.points || 0, dayNum);
+    }
+    return firstTime;
 }
 
 // ========== WORDLE SPEL ==========
@@ -389,6 +439,7 @@ function loadWordle(dayNum, word) {
     content.innerHTML = `
         <h3 class="game-title">${GAME_DATA[dayNum].name}</h3>
         <p>Gissa ordet (${wordLen} bokstäver) på ${maxAttempts} försök!</p>
+        ${replayBanner(dayNum)}
         <div class="grid" id="wordleGrid" style="grid-template-columns:repeat(${wordLen}, ${cellSize}px);grid-auto-rows:${cellSize}px;"></div>
         <input type="text" id="wordleInput" class="input-field" style="text-transform:uppercase" placeholder="Skriv ett ord..." maxlength="${wordLen}" />
         <button class="btn-primary" onclick="submitWordleGuess('${word}', ${dayNum}, ${maxAttempts})">Gissa</button>
@@ -405,7 +456,6 @@ function loadWordle(dayNum, word) {
             grid.appendChild(cell);
         }
     }
-    document.getElementById('wordleInput').focus();
 
     window.submitWordleGuess = function(word, dayNum, maxAttempts) {
         const input = document.getElementById('wordleInput');
@@ -450,9 +500,10 @@ function loadWordle(dayNum, word) {
 
         if (guess === word) {
             const points = Math.max(100 - currentRow * 10, 10);
-            gameStates[dayNum] = { result: 'win', attempts: currentRow + 1, points };
-            addPointsToPlayer(points, dayNum);
-            status.innerHTML = `<div class="result-message success">🎉 Rätt! Du fick ${points} poäng!</div>`;
+            const firstTime = awardIfFirstTime(dayNum, { result: 'win', attempts: currentRow + 1, points });
+            status.innerHTML = firstTime
+                ? `<div class="result-message success">🎉 Hohoho! Ditt rykte i Nordpolen har ökat med +${points}!</div>`
+                : `<div class="result-message success">🎉 Rätt igen! (Redan klarad - ditt rykte ökar inte mer)</div>`;
             input.disabled = true;
             setTimeout(closeModal, 2000);
             return;
@@ -461,8 +512,8 @@ function loadWordle(dayNum, word) {
         currentRow++;
 
         if (currentRow >= maxAttempts) {
-            gameStates[dayNum] = { result: 'lose', attempts: maxAttempts, points: 0 };
-            status.innerHTML = `<div class="result-message error">Game Over! Ordet var: ${word}</div>`;
+            awardIfFirstTime(dayNum, { result: 'lose', attempts: maxAttempts, points: 0 });
+            status.innerHTML = `<div class="result-message error">😬 Game Over! Tomtenissarna skakar på huvudet... Testa igen - du fixar det nästa gång!</div>`;
             input.disabled = true;
             setTimeout(closeModal, 2000);
             return;
@@ -479,53 +530,75 @@ function addPointsToPlayer(points, dayNum) {
 }
 
 // ========== MEMORY SPEL (BERG) ==========
-function loadMemory(dayNum, theme) {
+function loadMemory(dayNum) {
     const content = document.getElementById('gameContent');
-    content.innerHTML = `
-        <h3 class="game-title">${GAME_DATA[dayNum].name}</h3>
-        <p>Hitta matchande bergarter! ${MOUNTAIN_TYPES.length} par</p>
-        <div class="memory-grid" id="memoryGrid"></div>
-        <div id="memoryStatus"></div>
-    `;
-    
-    const cards = [...MOUNTAIN_TYPES, ...MOUNTAIN_TYPES].sort(() => Math.random() - 0.5);
-    const flipped = new Set();
-    let matched = 0;
-    let lastCard = null;
-    let isChecking = false;
-    
-    function renderMemoryCards() {
-        const grid = document.getElementById('memoryGrid');
-        grid.innerHTML = '';
-        cards.forEach((card, i) => {
-            const element = document.createElement('div');
-            element.className = 'memory-card' + (flipped.has(i) ? ' flipped' : '');
-            element.textContent = flipped.has(i) ? card.substring(0, 3).toUpperCase() : '?';
-            element.onclick = () => flipCard(i);
-            grid.appendChild(element);
-        });
-    }
-    
-    function flipCard(index) {
-        if (isChecking || flipped.has(index)) return;
-        flipped.add(index);
-        renderMemoryCards();
-        
-        if (lastCard === null) {
-            lastCard = index;
-        } else {
+    let levelIndex = 0;
+
+    function startLevel() {
+        const pairsCount = MEMORY_LEVELS[levelIndex];
+        const types = [...MOUNTAIN_TYPES].sort(() => Math.random() - 0.5).slice(0, pairsCount);
+        const cards = [...types, ...types].sort(() => Math.random() - 0.5);
+        const flipped = new Set();
+        let matched = 0;
+        let lastCard = null;
+        let isChecking = false;
+        const cols = cards.length <= 12 ? 4 : 5;
+
+        content.innerHTML = `
+            <h3 class="game-title">${GAME_DATA[dayNum].name}</h3>
+            <p>Nivå ${levelIndex + 1}/${MEMORY_LEVELS.length} - hitta ${pairsCount} par bergarter!</p>
+            ${replayBanner(dayNum)}
+            <div class="memory-grid" id="memoryGrid" style="grid-template-columns:repeat(${cols}, 60px)"></div>
+            <div id="memoryStatus"></div>
+        `;
+
+        function renderMemoryCards() {
+            const grid = document.getElementById('memoryGrid');
+            grid.innerHTML = '';
+            cards.forEach((card, i) => {
+                const element = document.createElement('div');
+                element.className = 'memory-card' + (flipped.has(i) ? ' flipped' : '');
+                element.innerHTML = flipped.has(i)
+                    ? `${ROCK_ICONS[card] || ''}<span class="memory-card-label">${card}</span>`
+                    : '<span class="memory-card-back">?</span>';
+                element.onclick = () => flipCard(i);
+                grid.appendChild(element);
+            });
+        }
+
+        function flipCard(index) {
+            if (isChecking || flipped.has(index)) return;
+            flipped.add(index);
+            renderMemoryCards();
+
+            if (lastCard === null) {
+                lastCard = index;
+                return;
+            }
+
             isChecking = true;
             if (cards[lastCard] === cards[index]) {
                 matched++;
-                document.getElementById('memoryStatus').innerHTML = 
-                    `<div class="result-message success">Rätt! ${matched}/${MOUNTAIN_TYPES.length}</div>`;
-                if (matched === MOUNTAIN_TYPES.length) {
-                    gameStates[dayNum] = { result: 'win', points: 50 };
-                    addPointsToPlayer(50, dayNum);
-                    setTimeout(() => { closeModal(); }, 1500);
-                }
                 lastCard = null;
                 isChecking = false;
+                if (matched === pairsCount) {
+                    if (levelIndex + 1 >= MEMORY_LEVELS.length) {
+                        const points = MEMORY_LEVELS.length * MEMORY_POINTS_PER_LEVEL;
+                        const firstTime = awardIfFirstTime(dayNum, { result: 'win', levels: MEMORY_LEVELS.length, points });
+                        document.getElementById('memoryStatus').innerHTML = firstTime
+                            ? `<div class="result-message success">🎉 Hohoho! Alla ${MEMORY_LEVELS.length} nivåer klara - ditt rykte i Nordpolen har ökat med +${points}!</div>`
+                            : `<div class="result-message success">🎉 Alla nivåer klara igen! (Redan klarad - ditt rykte ökar inte mer)</div>`;
+                        setTimeout(closeModal, 2000);
+                    } else {
+                        document.getElementById('memoryStatus').innerHTML =
+                            `<div class="result-message success">🎉 Nivå ${levelIndex + 1} klar! Nästa nivå...</div>`;
+                        levelIndex++;
+                        setTimeout(startLevel, 1200);
+                    }
+                } else {
+                    document.getElementById('memoryStatus').innerHTML =
+                        `<div class="result-message success">Rätt! ${matched}/${pairsCount} par</div>`;
+                }
             } else {
                 setTimeout(() => {
                     flipped.delete(lastCard);
@@ -533,20 +606,33 @@ function loadMemory(dayNum, theme) {
                     renderMemoryCards();
                     lastCard = null;
                     isChecking = false;
-                }, 1000);
+                }, 900);
             }
         }
+
+        renderMemoryCards();
     }
-    
-    renderMemoryCards();
+
+    startLevel();
 }
 
 // ========== HÄNGA GUBBE ==========
 function loadHangman(dayNum, word) {
     const content = document.getElementById('gameContent');
+
+    // Skala textstorlek/mellanrum efter ordlängd så ordet alltid får plats på en rad
+    const maxWidth = 380;
+    let hmFontSize = 32;
+    let hmLetterSpacing = 10;
+    while (word.length * (hmFontSize * 0.62 + hmLetterSpacing) - hmLetterSpacing > maxWidth && hmFontSize > 14) {
+        hmFontSize -= 2;
+        hmLetterSpacing = Math.max(2, hmLetterSpacing - 1);
+    }
+
     content.innerHTML = `
         <h3 class="game-title">${GAME_DATA[dayNum].name}</h3>
         <p>Ordet har ${word.length} bokstäver</p>
+        ${replayBanner(dayNum)}
         <div style="display:flex;justify-content:center">
             <svg viewBox="0 0 200 220" width="180" height="198" id="hangmanSvg">
                 <!-- Ljus bakgrund så vita detaljer syns mot popupens vita yta -->
@@ -592,7 +678,7 @@ function loadHangman(dayNum, word) {
                 </g>
             </svg>
         </div>
-        <div id="hangmanWord" style="font-size: 2em; letter-spacing: 10px; margin: 10px 0;"></div>
+        <div id="hangmanWord" style="font-size:${hmFontSize}px;letter-spacing:${hmLetterSpacing}px;margin:10px 0;white-space:nowrap;text-align:center;overflow-x:auto;"></div>
         <input type="text" id="hangmanInput" class="input-field" placeholder="Gissa en bokstav..." maxlength="1" />
         <button class="btn-primary" onclick="submitHangmanGuess('${word}', ${dayNum})">Gissa</button>
         <div id="hangmanStatus"></div>
@@ -603,7 +689,7 @@ function loadHangman(dayNum, word) {
     const maxWrong = 6;
     
     function updateDisplay() {
-        const display = word.split('').map(c => guessed.has(c) ? c : '_').join(' ');
+        const display = word.split('').map(c => guessed.has(c) ? c : '_').join('');
         document.getElementById('hangmanWord').textContent = display;
     }
 
@@ -637,16 +723,17 @@ function loadHangman(dayNum, word) {
         
         if (word.split('').every(c => guessed.has(c))) {
             const points = Math.max(80 - (wrong * 10), 10);
-            gameStates[dayNum] = { result: 'win', points };
-            addPointsToPlayer(points, dayNum);
-            status.innerHTML = `<div class="result-message success">🎉 Du vann! ${points} poäng!</div>`;
+            const firstTime = awardIfFirstTime(dayNum, { result: 'win', points });
+            status.innerHTML = firstTime
+                ? `<div class="result-message success">🎉 Hohoho! Ditt rykte i Nordpolen har ökat med +${points}!</div>`
+                : `<div class="result-message success">🎉 Du klarade den igen! (Redan klarad - ditt rykte ökar inte mer)</div>`;
             setTimeout(closeModal, 2000);
             return;
         }
         
         if (wrong >= maxWrong) {
-            gameStates[dayNum] = { result: 'lose', points: 0 };
-            status.innerHTML = `<div class="result-message error">Game Over! Ordet var: ${word}</div>`;
+            awardIfFirstTime(dayNum, { result: 'lose', points: 0 });
+            status.innerHTML = `<div class="result-message error">😬 Game Over! Tomten är lite besviken... Nästa gång knäcker du det!</div>`;
             setTimeout(closeModal, 2000);
             return;
         }
@@ -663,6 +750,7 @@ function loadReaction(dayNum) {
     content.innerHTML = `
         <h3 class="game-title">${GAME_DATA[dayNum].name}</h3>
         <p>Klicka så snabbt som möjligt när knappen blir grön! (5 försök)</p>
+        ${replayBanner(dayNum)}
         <div id="reactionContainer">
             <button class="reaction-btn waiting" id="reactionBtn" disabled>Vänta...</button>
             <div id="reactionResults"></div>
@@ -682,12 +770,16 @@ function loadReaction(dayNum) {
         if (attempts >= maxAttempts) {
             const bestTime = Math.min(...times);
             const points = Math.max(100 - Math.floor(bestTime / 50), 10);
-            gameStates[dayNum] = { result: 'win', times, bestTime, points };
-            addPointsToPlayer(points, dayNum);
-            results.innerHTML = `<div class="result-message success">
-                Bästa tid: ${bestTime}ms<br>
-                Du fick ${points} poäng!
-            </div>`;
+            const firstTime = awardIfFirstTime(dayNum, { result: 'win', times, bestTime, points });
+            results.innerHTML = firstTime
+                ? `<div class="result-message success">
+                    🎉 Hohoho! Bästa tid: ${bestTime}ms<br>
+                    Ditt rykte i Nordpolen har ökat med +${points}!
+                </div>`
+                : `<div class="result-message success">
+                    Bästa tid: ${bestTime}ms<br>
+                    (Redan klarad - ditt rykte ökar inte mer)
+                </div>`;
             setTimeout(closeModal, 2000);
             return;
         }
@@ -724,7 +816,8 @@ function loadPattern(dayNum) {
     const content = document.getElementById('gameContent');
     content.innerHTML = `
         <h3 class="game-title">${GAME_DATA[dayNum].name}</h3>
-        <p>Kom ihåg och upprepa mönstret!</p>
+        <p>Kom ihåg och upprepa mönstret - det blir längre och längre. Hur långt kan du nå?</p>
+        ${replayBanner(dayNum)}
         <div class="pattern-grid" id="patternGrid"></div>
         <div id="patternStatus"></div>
         <button class="btn-primary" onclick="startPatternGame()">Börja</button>
@@ -778,6 +871,7 @@ function loadPattern(dayNum) {
         }, 400);
     }
     
+    // Spelet är oändligt - mönstret blir längre för varje klarad nivå tills man gissar fel
     function playerClick(index) {
         if (isPlayingSequence) return;
         
@@ -785,25 +879,17 @@ function loadPattern(dayNum) {
         playerSequence.push(index);
         
         if (playerSequence[playerSequence.length - 1] !== sequence[playerSequence.length - 1]) {
-            const points = Math.max(60 - (5 - level) * 5, 10);
-            gameStates[dayNum] = { result: 'lose', level, points };
-            addPointsToPlayer(points, dayNum);
-            document.getElementById('patternStatus').innerHTML = 
-                `<div class="result-message error">Game Over! Du nådde nivå ${level}. Du fick ${points} poäng!</div>`;
+            const points = level * 10;
+            const firstTime = awardIfFirstTime(dayNum, { result: 'lose', level, points });
+            document.getElementById('patternStatus').innerHTML = firstTime
+                ? `<div class="result-message error">😬 Game Over! Du nådde nivå ${level} - ditt rykte i Nordpolen har ökat med +${points}! Kan du nå ännu längre nästa gång?</div>`
+                : `<div class="result-message error">😬 Game Over! Du nådde nivå ${level} igen. (Redan klarad - ditt rykte ökar inte mer)</div>`;
             setTimeout(closeModal, 2000);
             return;
         }
         
         if (playerSequence.length === sequence.length) {
             level++;
-            if (level > 5) {
-                gameStates[dayNum] = { result: 'win', level, points: 60 };
-                addPointsToPlayer(60, dayNum);
-                document.getElementById('patternStatus').innerHTML = 
-                    `<div class="result-message success">🎉 Du klarade alla nivåer! 60 poäng!</div>`;
-                setTimeout(closeModal, 2000);
-                return;
-            }
             setTimeout(playSequence, 1000);
         }
     }
@@ -824,6 +910,7 @@ function loadTrivia(dayNum) {
     const content = document.getElementById('gameContent');
     content.innerHTML = `
         <h3 class="game-title">${GAME_DATA[dayNum].name}</h3>
+        ${replayBanner(dayNum)}
         <div id="triviaContainer"></div>
     `;
     
@@ -832,15 +919,17 @@ function loadTrivia(dayNum) {
     
     function showQuestion() {
         if (currentQuestion >= TRIVIA_QUESTIONS.length) {
-            const points = correctAnswers * 50 / TRIVIA_QUESTIONS.length;
-            gameStates[dayNum] = { result: 'win', score: correctAnswers, points: Math.round(points) };
-            addPointsToPlayer(Math.round(points), dayNum);
-            document.getElementById('triviaContainer').innerHTML = `
-                <div class="result-message success">
-                    Du svarade rätt på ${correctAnswers}/${TRIVIA_QUESTIONS.length} frågor!<br>
-                    Du fick ${Math.round(points)} poäng!
-                </div>
-            `;
+            const points = Math.round(correctAnswers * 50 / TRIVIA_QUESTIONS.length);
+            const firstTime = awardIfFirstTime(dayNum, { result: 'win', score: correctAnswers, points });
+            document.getElementById('triviaContainer').innerHTML = firstTime
+                ? `<div class="result-message success">
+                    🎉 Hohoho! Du svarade rätt på ${correctAnswers}/${TRIVIA_QUESTIONS.length} frågor!<br>
+                    Ditt rykte i Nordpolen har ökat med +${points}!
+                </div>`
+                : `<div class="result-message success">
+                    Du svarade rätt på ${correctAnswers}/${TRIVIA_QUESTIONS.length} frågor igen!<br>
+                    (Redan klarad - ditt rykte ökar inte mer)
+                </div>`;
             setTimeout(closeModal, 2000);
             return;
         }
